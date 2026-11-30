@@ -16,7 +16,7 @@ public:
 
     // Student information
     CString m_name;
-    CString m_major;
+    CComboBox m_major;
 
 protected:
     virtual void DoDataExchange(CDataExchange* pDX);
@@ -30,4 +30,5 @@ protected:
 
 public:
     afx_msg void OnBnClickedEnter();
+    CComboBox m_comboInput;
 };

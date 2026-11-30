@@ -26,26 +26,40 @@ BOOL CPage1Dlg::OnInitDialog()
 {
     CDialogEx::OnInitDialog();
 
+    m_comboInput.AddString(_T("Computer Science"));
+    m_comboInput.AddString(_T("Software Engineering"));
+    m_comboInput.AddString(_T("Cybersecurity"));
+    m_comboInput.AddString(_T("Information Technology"));
+
+    m_comboInput.SetCurSel(0);
+
     return TRUE;
 }
 
 void CPage1Dlg::DoDataExchange(CDataExchange* pDX)
 {
-	CDialogEx::DoDataExchange(pDX);
+    CDialogEx::DoDataExchange(pDX);
+    DDX_Control(pDX, IDC_COMBO1, m_comboInput);
 }
 
 void CPage1Dlg::OnBnClickedEnter()
 {
     GetDlgItemText(IDC_EDIT_NAME, m_name);
-    GetDlgItemText(IDC_EDIT_MAJOR, m_major);
+
+    CString major;
+    int index = m_comboInput.GetCurSel();
+
+    if (index != CB_ERR)
+    {
+        m_comboInput.GetLBText(index, major);
+    }
 
     m_name.Trim();
-    m_major.Trim();
+    major.Trim();
 
-    if (m_name.IsEmpty() || m_major.IsEmpty())
+    if (m_name.IsEmpty() || major.IsEmpty())
     {
-        AfxMessageBox(
-            _T("Please enter your name and major."));
+        AfxMessageBox(_T("Please enter your name and major."));
         return;
     }
 
@@ -54,7 +68,7 @@ void CPage1Dlg::OnBnClickedEnter()
 
     if (pMain != nullptr)
     {
-        pMain->ShowClassPage(m_name, m_major);
+        pMain->ShowClassPage(m_name, major);
     }
 }
 
