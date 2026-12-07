@@ -19,6 +19,7 @@ public:
 
 protected:
 	virtual void DoDataExchange(CDataExchange* pDX);
+	virtual void OnOK() {}; // Stop Enter key from returning user to welcome screen at innappropriate time
 	afx_msg HBRUSH OnCtlColor(
 		CDC* pDC,
 		CWnd* pWnd,

@@ -41,7 +41,6 @@ void CPage2Dlg::SetStudentInfo
     }
 }
 
-
 BEGIN_MESSAGE_MAP(CPage2Dlg, CDialogEx)
     ON_WM_CTLCOLOR()
 END_MESSAGE_MAP()

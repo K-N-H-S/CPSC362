@@ -72,7 +72,6 @@ void CPage1Dlg::OnBnClickedEnter()
     }
 }
 
-
 BEGIN_MESSAGE_MAP(CPage1Dlg, CDialogEx)
 	ON_BN_CLICKED(IDC_BUTTON1, &CPage1Dlg::OnBnClickedEnter)
     ON_WM_CTLCOLOR()
@@ -125,3 +124,14 @@ HBRUSH CPage1Dlg::OnCtlColor(
 
 
 // CPage1Dlg message handlers
+
+BOOL CPage1Dlg::PreTranslateMessage(MSG* pMsg) // Allow enter key as valid input for user input submission
+{
+	if (pMsg->message == WM_KEYDOWN && pMsg->wParam == VK_RETURN) // If enter key is pressed
+	{
+		
+		OnBnClickedEnter(); // Submit button is clicked
+		return TRUE; // Input has been handled
+	}
+	return CDialogEx::PreTranslateMessage(pMsg); // Back to normal
+}

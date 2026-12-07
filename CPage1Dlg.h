@@ -21,6 +21,8 @@ public:
 protected:
     virtual void DoDataExchange(CDataExchange* pDX);
     virtual BOOL OnInitDialog();
+    virtual void OnOK() {}; // Stop Enter key from returning user to welcome screen at innappropriate time
+    virtual BOOL PreTranslateMessage(MSG* pMsg); // Allow enter key as valid input for user input submission
     afx_msg HBRUSH OnCtlColor(
         CDC* pDC,
         CWnd* pWnd,
