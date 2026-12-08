@@ -5,6 +5,8 @@
 #include <string>
 #include <vector>
 #include <cctype>
+#include <set>
+#include <algorithm>
 
 using namespace std;
 
@@ -99,13 +101,41 @@ bool CourseManager::LoadCourses(const string& filename)
                 continue;
             }
 
-            vector<string> prereqs = ExtractCourses(line);
+            Course& course = courseMap[currentCourse];
 
-            for (const auto& prereq : prereqs)
+            string prereqText =
+                line.substr(line.find(':') + 1);
+
+            size_t start = 0;
+
+            while (start < prereqText.length())
             {
-                courseMap[currentCourse]
-                    .prerequisites
-                    .push_back(prereq);
+                size_t end = prereqText.find(';', start);
+
+                string optionText = prereqText.substr(
+                    start,
+                    end == string::npos
+                    ? string::npos
+                    : end - start
+                );
+
+                vector<string> option =
+                    ExtractCourses(optionText);
+
+                if (!option.empty())
+                {
+                    course.prerequisiteOptions.push_back(option);
+
+                    for (const auto& prereq : option)
+                    {
+                        course.prerequisites.push_back(prereq);
+                    }
+                }
+
+                if (end == string::npos)
+                    break;
+
+                start = end + 1;
             }
         }
 
@@ -314,4 +344,116 @@ vector<Course>& CourseManager::GetSchedule()
 void CourseManager::ClearSchedule()
 {
     studentSchedule.clear();
+}
+
+bool CourseManager::GetPrerequisiteOrder(
+    const vector<string>& selectedCourses,
+    vector<string>& orderedCourses) const
+{
+    orderedCourses.clear();
+
+    // Remove duplicate selections
+    set<string> selected(
+        selectedCourses.begin(),
+        selectedCourses.end()
+    );
+
+    // Track prerequisite dependencies
+    map<string, int> inDegree;
+
+    map<string, set<string>> graph;
+
+    for (const auto& course : selected)
+    {
+        inDegree[course] = 0;
+    }
+
+    // Build prerequisite relationships
+    for (const auto& courseID : selected)
+    {
+        auto it = courseMap.find(courseID);
+
+        if (it == courseMap.end())
+            return false;
+
+        const Course& course = it->second;
+
+        vector<string> bestOption;
+        int bestCount = -1;
+
+        // Find the alternative with the most
+        // prerequisites included in the selection
+        for (const auto& option :
+            course.prerequisiteOptions)
+        {
+            vector<string> selectedPrereqs;
+
+            for (const auto& prereq : option)
+            {
+                if (selected.count(prereq))
+                {
+                    selectedPrereqs.push_back(prereq);
+                }
+            }
+
+            if (
+                (int)selectedPrereqs.size() > bestCount ||
+                (
+                    (int)selectedPrereqs.size() == bestCount &&
+                    selectedPrereqs.size() < bestOption.size()
+                    )
+                )
+            {
+                bestCount =
+                    (int)selectedPrereqs.size();
+
+                bestOption = selectedPrereqs;
+            }
+        }
+
+        // Create prerequisite connections
+        for (const auto& prereq : bestOption)
+        {
+            if (prereq != courseID &&
+                graph[prereq].insert(courseID).second)
+            {
+                inDegree[courseID]++;
+            }
+        }
+    }
+
+    // Find courses with no outstanding
+    // prerequisites in the selected group
+    set<string> ready;
+
+    for (const auto& entry : inDegree)
+    {
+        if (entry.second == 0)
+        {
+            ready.insert(entry.first);
+        }
+    }
+
+    // Topological sorting
+    while (!ready.empty())
+    {
+        string current = *ready.begin();
+
+        ready.erase(ready.begin());
+
+        orderedCourses.push_back(current);
+
+        for (const auto& next : graph[current])
+        {
+            inDegree[next]--;
+
+            if (inDegree[next] == 0)
+            {
+                ready.insert(next);
+            }
+        }
+    }
+
+    // Detect circular dependencies
+    return orderedCourses.size() == selected.size();
 }

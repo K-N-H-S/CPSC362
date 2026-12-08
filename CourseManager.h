@@ -38,4 +38,6 @@ public:
     vector<Course>& GetSchedule();
 
     void ClearSchedule();
+
+    bool GetPrerequisiteOrder(const vector<string>& selectedCourses, vector<string>& orderedCourses) const;
 };

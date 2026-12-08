@@ -14,4 +14,6 @@ struct Course
     vector<string> prerequisites;
 
     vector<string> corequisites;
+
+    vector<vector<string>> prerequisiteOptions;
 };

@@ -124,6 +124,9 @@ BOOL CCPSC362Dlg::OnInitDialog()
 		return FALSE;
 	}
 
+	// Give Page 2 access to CourseManager
+	m_pPage2->SetCourseManager(&m_courseManager);
+
 	// Get the main dialog's client area
 	CRect rect;
 	GetClientRect(&rect);
@@ -258,10 +261,26 @@ void CCPSC362Dlg::ShowClassPage(
 	{
 		CStringA majorA(major);
 
-		m_courseManager.LoadMajor(
-			std::string(majorA));
+		// Load courses for selected major
+		if (!m_courseManager.LoadMajor(
+			std::string(majorA)))
+		{
+			AfxMessageBox(
+				_T("Unable to load courses for this major.")
+			);
 
+			return;
+		}
+
+		// Display student information
 		m_pPage2->SetStudentInfo(name, major);
+
+		// Populate available course checkboxes
+		m_pPage2->SetAvailableCourses(
+			m_courseManager.GetCourses()
+		);
+
+		// Display Page 2
 		ShowPage(m_pPage2);
 	}
 }
