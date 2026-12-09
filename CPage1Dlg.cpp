@@ -27,9 +27,20 @@ BOOL CPage1Dlg::OnInitDialog()
     CDialogEx::OnInitDialog();
 
     m_comboInput.AddString(_T("Computer Science"));
-    m_comboInput.AddString(_T("Software Engineering"));
-    m_comboInput.AddString(_T("Cybersecurity"));
-    m_comboInput.AddString(_T("Information Technology"));
+    m_comboInput.AddString(_T("Biology"));
+    m_comboInput.AddString(_T("Chemistry"));
+    m_comboInput.AddString(_T("Physics"));
+    m_comboInput.AddString(_T("Biochemistry"));
+    m_comboInput.AddString(_T("Geology"));
+    m_comboInput.AddString(_T("Pure Mathematics"));
+    m_comboInput.AddString(_T("Statistics"));
+    //m_comboInput.AddString(_T("Actuarial Science"));
+    m_comboInput.AddString(_T("Applied Mathematics"));
+    m_comboInput.AddString(_T("Teaching Mathematics"));
+    m_comboInput.AddString(_T("Mechanical Engineering"));
+    m_comboInput.AddString(_T("Electrical Engineering"));
+    m_comboInput.AddString(_T("Computer Engineering"));
+    m_comboInput.AddString(_T("Engineering"));
 
     m_comboInput.SetCurSel(0);
 
